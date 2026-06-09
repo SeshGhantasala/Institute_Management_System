@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ student.user.get_full_name }} - IMS{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body p-4">
+        <div class="avatar mx-auto mb-3" style="background:#e8f0fe;color:#2c3e7a;width:72px;height:72px;font-size:1.6rem;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          {{ student.user.first_name|first }}{{ student.user.last_name|first }}
+        </div>
+        <h5>{{ student.user.get_full_name }}</h5>
+        <p class="text-muted mb-1">{{ student.roll_number }}</p>
+        <span class="badge" style="background:{% if student.status == 'active' %}#d1fae5;color:#065f46{% else %}#fee2e2;color:#991b1b{% endif %};border-radius:20px;">{{ student.status|title }}</span>
+        <div class="mt-3 d-flex gap-2 justify-content-center">
+          {% if request.user.role.role == 'admin' %}
+          <a href="{% url 'student_edit' student.pk %}" class="btn btn-sm" style="background:#2c3e7a;color:#fff;">Edit</a>
+          {% endif %}
+          <a href="{% url 'student_list' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header p-3"><i class="bi bi-info-circle me-2 text-primary"></i>Details</div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-md-6"><small class="text-muted d-block">Roll Number</small><strong>{{ student.roll_number }}</strong></div>
+          <div class="col-md-6"><small class="text-muted d-block">Department</small><strong>{{ student.department|default:"-" }}</strong></div>
+          <div class="col-md-6"><small class="text-muted d-block">Year of Study</small>Year {{ student.year_of_study }}</div>
+          <div class="col-md-6"><small class="text-muted d-block">Gender</small>{{ student.get_gender_display }}</div>
+          <div class="col-md-6"><small class="text-muted d-block">Date of Birth</small>{{ student.date_of_birth }}</div>
+          <div class="col-md-6"><small class="text-muted d-block">Phone</small>{{ student.phone|default:"-" }}</div>
+          <div class="col-md-6"><small class="text-muted d-block">Email</small>{{ student.user.email }}</div>
+          <div class="col-md-6"><small class="text-muted d-block">Admission Date</small>{{ student.admission_date }}</div>
+          <div class="col-md-6"><small class="text-muted d-block">Guardian</small>{{ student.guardian_name|default:"-" }}</div>
+          <div class="col-md-6"><small class="text-muted d-block">Guardian Phone</small>{{ student.guardian_phone|default:"-" }}</div>
+          <div class="col-12"><small class="text-muted d-block">Address</small>{{ student.address|default:"-" }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard - IMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if role == 'admin' %}
+<!-- Admin Dashboard -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#2c3e7a,#3d52a1);">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="number">{{ total_students }}</div><div class="label">Total Students</div></div>
+        <i class="bi bi-mortarboard icon"></i>
+      </div>
+      <div class="mt-2" style="font-size:0.75rem;opacity:0.7;">{{ active_students }} active</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#0d6e4a,#16a367);">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="number">{{ total_staff }}</div><div class="label">Total Staff</div></div>
+        <i class="bi bi-people icon"></i>
+      </div>
+      <div class="mt-2" style="font-size:0.75rem;opacity:0.7;">{{ active_staff }} active</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#7c3d6b,#a8527e);">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="number">{{ total_departments }}</div><div class="label">Departments</div></div>
+        <i class="bi bi-diagram-3 icon"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#b45309,#d97706);">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="number">{{ total_students|add:total_staff }}</div><div class="label">Total Users</div></div>
+        <i class="bi bi-person-check icon"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center p-3">
+        <span><i class="bi bi-mortarboard me-2 text-primary"></i>Recent Students</span>
+        <a href="{% url 'student_list' %}" class="btn btn-sm" style="background:#e8f0fe;color:#2c3e7a;font-size:0.75rem;">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Roll No</th><th>Name</th><th>Department</th><th>Year</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for s in recent_students %}
+            <tr>
+              <td><code style="font-size:0.8rem;">{{ s.roll_number }}</code></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar" style="background:#e8f0fe;color:#2c3e7a;font-size:0.7rem;width:28px;height:28px;">
+                    {{ s.user.first_name|first }}{{ s.user.last_name|first }}
+                  </div>
+                  {{ s.user.get_full_name }}
+                </div>
+              </td>
+              <td>{{ s.department.code|default:"-" }}</td>
+              <td>Year {{ s.year_of_study }}</td>
+              <td>
+                <span class="badge" style="background:{% if s.status == 'active' %}#d1fae5;color:#065f46{% else %}#fee2e2;color:#991b1b{% endif %};border-radius:20px;font-size:0.7rem;">
+                  {{ s.status|title }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">No students yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header p-3"><i class="bi bi-diagram-3 me-2 text-primary"></i>Department Overview</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Department</th><th class="text-center">Students</th><th class="text-center">Staff</th></tr></thead>
+          <tbody>
+            {% for d in dept_stats %}
+            <tr>
+              <td><span style="font-size:0.8rem;font-weight:600;">{{ d.code }}</span><br><span class="text-muted" style="font-size:0.75rem;">{{ d.name }}</span></td>
+              <td class="text-center"><span class="badge rounded-pill" style="background:#e8f0fe;color:#2c3e7a;">{{ d.student_count }}</span></td>
+              <td class="text-center"><span class="badge rounded-pill" style="background:#d1fae5;color:#065f46;">{{ d.staff_count }}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="3" class="text-center text-muted py-3">No departments</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% elif role == 'staff' %}
+<!-- Staff Dashboard -->
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header p-3"><i class="bi bi-person-badge me-2 text-primary"></i>My Profile</div>
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div class="avatar mx-auto mb-2" style="background:#e8f0fe;color:#2c3e7a;width:60px;height:60px;font-size:1.3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+            {{ profile.user.first_name|first }}{{ profile.user.last_name|first }}
+          </div>
+          <h6 class="mb-0">{{ profile.user.get_full_name }}</h6>
+          <small class="text-muted">{{ profile.get_role_display }}</small>
+        </div>
+        <table class="table table-sm">
+          <tr><td class="text-muted">Staff ID</td><td><strong>{{ profile.staff_id }}</strong></td></tr>
+          <tr><td class="text-muted">Department</td><td>{{ profile.department|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Email</td><td>{{ profile.user.email }}</td></tr>
+          <tr><td class="text-muted">Phone</td><td>{{ profile.phone|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Joined</td><td>{{ profile.date_joined }}</td></tr>
+          <tr><td class="text-muted">Status</td><td>
+            <span class="badge" style="background:#d1fae5;color:#065f46;border-radius:20px;">{{ profile.status|title }}</span>
+          </td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header p-3"><i class="bi bi-mortarboard me-2 text-primary"></i>Quick Actions</div>
+      <div class="card-body">
+        <a href="{% url 'student_list' %}" class="btn w-100 mb-2" style="background:#e8f0fe;color:#2c3e7a;text-align:left;">
+          <i class="bi bi-mortarboard me-2"></i>View Students
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% elif role == 'student' %}
+<!-- Student Dashboard -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header p-3"><i class="bi bi-person me-2 text-primary"></i>My Profile</div>
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div class="avatar mx-auto mb-2" style="background:#e8f0fe;color:#2c3e7a;width:60px;height:60px;font-size:1.3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+            {{ profile.user.first_name|first }}{{ profile.user.last_name|first }}
+          </div>
+          <h6 class="mb-0">{{ profile.user.get_full_name }}</h6>
+          <small class="text-muted">{{ profile.roll_number }}</small>
+        </div>
+        <table class="table table-sm">
+          <tr><td class="text-muted">Department</td><td>{{ profile.department|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Year</td><td>Year {{ profile.year_of_study }}</td></tr>
+          <tr><td class="text-muted">Email</td><td>{{ profile.user.email }}</td></tr>
+          <tr><td class="text-muted">Phone</td><td>{{ profile.phone|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Admission</td><td>{{ profile.admission_date }}</td></tr>
+          <tr><td class="text-muted">Guardian</td><td>{{ profile.guardian_name|default:"-" }}</td></tr>
+          <tr><td class="text-muted">Status</td><td>
+            <span class="badge" style="background:#d1fae5;color:#065f46;border-radius:20px;">{{ profile.status|title }}</span>
+          </td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

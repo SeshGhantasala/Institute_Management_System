@@ -1,0 +1,20 @@
+# Institute Management System - Dependencies
+# Python >= 3.10 recommended
+
+# Core Framework
+Django==5.2.2
+
+# Django's required dependencies (auto-installed with Django)
+asgiref==3.8.1
+sqlparse==0.5.3
+
+# MySQL database driver
+# Install ONLY if using MySQL backend
+# Requires MySQL client libraries on your OS first:
+#   Ubuntu/Debian : sudo apt install libmysqlclient-dev
+#   macOS         : brew install mysql-client
+#   Windows       : install MySQL Connector from mysql.com
+mysqlclient==2.2.4
+
+# Optional but recommended
+python-decouple==3.8   # manage SECRET_KEY and DB creds via .env file
